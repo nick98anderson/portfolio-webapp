@@ -1,0 +1,20 @@
+# DigitalOcean App Platform spec.
+# Create:  doctl apps create --spec .do/app.yaml
+# Update:  doctl apps update <app-id> --spec .do/app.yaml
+name: portfolio
+region: nyc
+
+static_sites:
+  - name: frontend
+    github:
+      repo: nick98anderson/portfolio-webapp
+      branch: main
+      deploy_on_push: true
+    source_dir: web
+    build_command: pnpm run build
+    output_dir: dist
+    # React Router: serve index.html for any path that isn't a real file,
+    # so refreshing /about or /resume doesn't 404.
+    catchall_document: index.html
+
+# Later: add the Go API under `services:` and Postgres under `databases:`.

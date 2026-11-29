@@ -1,0 +1,17 @@
+# Local Postgres for development.
+#   docker compose up -d   start it
+#   docker compose down    stop it (data is kept in the db-data volume)
+# Credentials match GOOSE_DBSTRING in .env.
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: portfolio
+    ports:
+      - "5432:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+
+volumes:
+  db-data:
