@@ -9,6 +9,7 @@ import (
 	"github.com/go-chi/chi/v5/middleware"
 	"github.com/go-chi/httprate"
 	"github.com/jackc/pgx/v5"
+	"github.com/nick98anderson/portfolio-webapp/backend/internal/auth"
 	repo "github.com/nick98anderson/portfolio-webapp/backend/internal/db/sqlc"
 	"github.com/nick98anderson/portfolio-webapp/backend/internal/media"
 	"github.com/nick98anderson/portfolio-webapp/backend/internal/projects"
@@ -20,11 +21,7 @@ func (app *application) mount() http.Handler {
 	r.Use(middleware.Recoverer)
 	r.Use(middleware.RealIP)
 	r.Use(middleware.RequestID)
-
-	// Rate limit per IP. Comes after RealIP so it limits the visitor's real
-	// address, not the proxy's. Over the limit returns 429 Too Many Requests.
 	r.Use(httprate.LimitByIP(100, time.Minute))
-
 	r.Use(middleware.Timeout(60 * time.Second))
 
 	r.Get("/health", func(w http.ResponseWriter, r *http.Request) {
@@ -35,17 +32,15 @@ func (app *application) mount() http.Handler {
 
 	mediaService := media.NewService(queries)
 	mediaHandler := media.NewHandler(mediaService)
-
 	r.Get("/media", mediaHandler.ListMedia)
 	r.Get("/media/{id}", mediaHandler.GetMedia)
-	r.Post("/media", mediaHandler.CreateMedia)
+	r.With(auth.RequireToken(app.config.token)).Post("/media", mediaHandler.CreateMedia)
 
 	projectService := projects.NewService(queries)
 	projectHandler := projects.NewHandler(projectService)
 	r.Get("/projects", projectHandler.ListProjects)
 	r.Get("/projects/{id}", projectHandler.GetProject)
-	// Writes get a stricter limit on top of the global one.
-	r.With(httprate.LimitByIP(10, time.Minute)).Post("/projects", projectHandler.CreateProject)
+	r.With(auth.RequireToken(app.config.token)).Post("/projects", projectHandler.CreateProject)
 
 	return r
 
@@ -69,8 +64,9 @@ type application struct {
 }
 
 type config struct {
-	addr string
-	db   dbConfig
+	addr  string
+	db    dbConfig
+	token string
 }
 
 type dbConfig struct {
