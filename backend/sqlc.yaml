@@ -1,0 +1,17 @@
+# sqlc turns the SQL in internal/db/queries into type-safe Go code.
+# Regenerate after changing any .sql file:  sqlc generate   (run from backend/)
+version: "2"
+sql:
+  - engine: postgresql
+    schema: internal/db/migrations # the tables: what the database looks like
+    queries: internal/db/queries # the questions you ask the database
+    gen:
+      go:
+        package: db
+        out: internal/db/sqlc # generated code lands here; don't edit by hand
+        sql_package: pgx/v5
+        emit_json_tags: true
+        emit_interface: true
+        # sqlc singularizes table names ("media" -> "Medium"); keep it as Media.
+        rename:
+          medium: Media
