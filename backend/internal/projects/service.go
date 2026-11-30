@@ -8,6 +8,7 @@ import (
 
 type Service interface {
 	ListProjects(ctx context.Context) ([]repo.Project, error)
+	GetProject(ctx context.Context, id int64) (repo.Project, error)
 	CreateProject(ctx context.Context, arg repo.CreateProjectParams) (repo.Project, error)
 }
 
@@ -25,4 +26,8 @@ func (s *svc) ListProjects(ctx context.Context) ([]repo.Project, error) {
 
 func (s *svc) CreateProject(ctx context.Context, arg repo.CreateProjectParams) (repo.Project, error) {
 	return s.repo.CreateProject(ctx, arg)
+}
+
+func (s *svc) GetProject(ctx context.Context, id int64) (repo.Project, error) {
+	return s.repo.GetProject(ctx, id)
 }
